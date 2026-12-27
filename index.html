@@ -244,13 +244,13 @@ function addEntry(e){const x=db[e.id];if(x&&!x.del){$('dAdd').close();edit(e.id)
 // ---- edit
 function edit(id,fresh){const e=fresh||db[id];if(!e)return;const D=$('dEdit');
  D.innerHTML=`<form method="dialog" id="ef"><div class="dh"><h2 id="hEdit">${esc(e.title)}</h2><button type="button" class="icon" data-close aria-label="Close"><svg width="22" height="22" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18"/></svg></button></div>
- ${e.id.startsWith('al')?'':`<label class="field">Title<input id="eT" value="${esc(e.title)}" required></label>`}
+ <label class="field">Title<input id="eT" value="${esc(e.title)}" required></label>
  <div class="two"><label class="field">List<select id="eS">${opts(Object.entries(STATES),e.state)}</select></label><label class="field">Last chapter read<input id="eC" type="number" inputmode="decimal" min="0" step="any" ${e.total?`max="${e.total}"`:''} value="${e.ch}"></label>
  <label class="field">Score<select id="eR">${opts([[0,'No score'],...[...Array(10)].map((_,i)=>[10-i,(10-i)+' / 10'])],e.score)}</select></label><label class="field">Release day<select id="eD">${opts([['','Not set'],...DAY.map((d,i)=>[i,d])],e.day)}</select></label></div>
  <label class="field">Link to where you read it<input id="eU" type="url" placeholder="https://" value="${esc(e.url)}"></label>
  <label class="field">Note<textarea id="eN" rows="3">${esc(e.note)}</textarea></label>
  <div class="row" style="margin-top:20px"><button class="btn red" value="ok">${fresh?'Add to shelf':'Save'}</button>${fresh?'':'<button type="button" class="btn" id="eX">Remove</button>'}</div></form>`;
- $('ef').onsubmit=()=>{const n={...(fresh||db[id]||e)},c=$('eC').value;n.state=$('eS').value;n.score=+$('eR').value;n.day=$('eD').value===''?null:+$('eD').value;n.url=$('eU').value.trim();n.note=$('eN').value.trim();if($('eT'))n.title=$('eT').value.trim()||n.title;
+ $('ef').onsubmit=()=>{const n={...(fresh||db[id]||e)},c=$('eC').value;n.state=$('eS').value;n.score=+$('eR').value;n.day=$('eD').value===''?null:+$('eD').value;n.url=$('eU').value.trim();n.note=$('eN').value.trim();const nt=$('eT').value.trim();if(nt&&nt!==n.title){if(!n.alt.includes(n.title))n.alt=(n.alt+' '+n.title).trim();n.title=nt}
   if(fresh){n.ch=num(c,0,n.total||99999,0);n.last=n.ch?Date.now():0}else setCh(n,c===''?n.ch:c);if(fresh&&n.state==='reading'){cur=n.id;store('manga.cur',cur)}put(n);if(fresh){toast(`${n.title} added`);if(n.state==='reading')location.hash='#reading'}};
  if(!fresh)$('eX').onclick=()=>{const b=structuredClone(db[id]);D.close();put({...db[id],del:true});toast('Removed','Undo',()=>put(b))};
  D.showModal()}
